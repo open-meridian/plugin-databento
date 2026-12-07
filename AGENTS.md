@@ -1,7 +1,7 @@
 # databento
 
 Databento's US equity and OPRA option market data as an Open Meridian data
-plugin, in Python on the open-meridian SDK (0.35.2, contract v29). It runs
+plugin, in Python on the open-meridian SDK (0.38.0, contract 31). It runs
 beside a sidecar in a Meridian deployment and reads Databento's historical
 API and its live gateway's Raw API (databento.com/docs) with the account
 holder's own key, putting what it reads into the deployment's lake. What it
@@ -152,7 +152,7 @@ and subscribe to comes from the roles `pyproject.toml` declares under
   reports what it reaches (`plugin.report_external_accounts`, at start and
   when that changes), an admin of the plugin links each on its own Manage
   page (`plugin.link_external_account(..., acting_for=request.caller.header)`,
-  the accounts offered from `plugin.read_accounts_for_linking`), and which are
+  the accounts offered from `plugin.list_accounts`), and which are
   linked is the plugin's account scope (`plugin.account_scope()`, its
   `links`), read rather than kept. The template does exactly this: Setup
   links `reference-1`, and the Accounts page opens a statement for a linked
