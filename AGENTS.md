@@ -185,8 +185,8 @@ and subscribe to comes from the roles `pyproject.toml` declares under
   [meridian.Figure("Connections", 3, state="warn", why="...")]`, sent on its
   heartbeat). Build no summary page or tiles of your own; report figures
   only where the plugin has work worth counting.
-- **Hear what the plugin's roles hear with `plugin.receive`**, a handler per
-  row (`custodial_position_changed=...`), and keep nothing of it: the SDK
+- **Hear what the plugin's roles hear with each role class's `on_<row>`
+  methods** (`on_custodial_position_changed`), and keep nothing of it: the SDK
   reads the store on every start and after any gap, loss or broken stream,
   handing what it read on as `heard.caught_up`. A handler sees each change
   once, in order, and no store number. Everything heard and read is within
@@ -287,21 +287,23 @@ and subscribe to comes from the roles `pyproject.toml` declares under
   edge, and shows none.** Declare each dataset in the declaration's
   catalogue, from code: `Declaration(catalogue=[meridian.DatasetDeclaration(
   key="daily", vendor=..., data_types=["meridian.v1.Price"], modes=["pull"],
-  licence_default=meridian.DatasetLicence(...), day_time_zone="Etc/UTC",
-  venue_id=...)])`, a daily dataset and a live one apart. Resolve every
+  terms_and_pricing="...", day_time_zone="Etc/UTC", venue_id=...)])`, a
+  daily dataset and a live one apart; `terms_and_pricing` is the vendor's
+  terms and pricing in plain words (what it charges, what it forbids), never
+  a licence, which the deployment admin sets. Resolve every
   subject (`resolve_identifier`) and venue (`resolve_venue`) before recording,
   and report what does not resolve (`report_missing_instrument`,
   `report_missing_venue`); keep the vendor's product map in storage, never a
   vendor's code as a key. Record in batches of at most 500
-  (`plugin.record_prices`, `plugin.record_bars`), each row's `row_key` made
+  (`role.record_prices`, `role.record_bars`), each row's `row_key` made
   from its raw record so a repeat changes nothing and the day still forming is
   restated under the same key, its `business_date` a `datetime.date` in the
   dataset's declared day, its number parsed from the vendor's text as a
   `Decimal` (never through a `float`), and a price in a stablecoin on the
   token's own cash instrument (`Money(amount, instrument_id=...)`), never a
-  fiat code. Hear wants with `plugin.receive(observations_wanted=...,
-  want_withdrawn=...)`, record against each (`want_id=`) or decline it per
-  subject (`plugin.decline_want`). Its pages show its connection and its
+  fiat code. Hear wants with the data class's `on_observations_wanted`
+  and `on_want_withdrawn`, record against each (`want_id=`) or decline it per
+  subject (`role.decline_want`). Its pages show its connection and its
   datasets, never a price: prices are the reading roles'. Hold it to the
   suite: `meridian.suites.run("data", producers)` on synthetic exchanges, each
   case mapped to the plugin's own conversion.
