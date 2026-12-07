@@ -38,9 +38,9 @@ CLI_CONTEXT := $(if $(MERIDIAN_BIN),--build-context cli=$(MERIDIAN_BIN),)
 # commit, when this plugin chooses. `make e2e RUNTIME_IMAGE=...:latest
 # HARNESS_IMAGE=...:latest` tries a newer core; e2e-latest.yaml does that
 # weekly.
-# Core aae501d (merged as aca9884), contract v30, as published with chart 0.1.538.
-RUNTIME_IMAGE ?= ghcr.io/open-meridian/meridian-runtime:aae501d@sha256:6238710172a905685199863745e9a1d1c354594ec230d1cedbbc6ed53c48b357
-HARNESS_IMAGE ?= ghcr.io/open-meridian/meridian-harness:aae501d@sha256:7e4fb2237c5fb579f9302a14d569c3c85dd6ba2c69e5219abdfe33231bed8305
+# Core 31c7ce7 (merged as 6a2f4f53), contract v31, as published with chart 0.1.804.
+RUNTIME_IMAGE ?= ghcr.io/open-meridian/meridian-runtime:31c7ce7@sha256:bc30091fc93504fbbe7a30999fca8afa72a61b0cabbf674de7561adeee2e3d4f
+HARNESS_IMAGE ?= ghcr.io/open-meridian/meridian-harness:31c7ce7@sha256:0673656374780386b294ab146c595e944c0f5f52d29adbcce552915b8078d9ef
 # The harness's two plugins: this one, as instance databento, holding data as
 # pyproject.toml declares; and the reader, the e2e's stand-in for what reads
 # prices, trades, quotes and chains (e2e/reader.py), from the same image,

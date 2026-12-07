@@ -186,7 +186,7 @@ and subscribe to comes from the roles `pyproject.toml` declares under
   heartbeat). Build no summary page or tiles of your own; report figures
   only where the plugin has work worth counting.
 - **Hear what the plugin's roles hear with `plugin.receive`**, a handler per
-  row (`custodial_position_updated=...`), and keep nothing of it: the SDK
+  row (`custodial_position_changed=...`), and keep nothing of it: the SDK
   reads the store on every start and after any gap, loss or broken stream,
   handing what it read on as `heard.caught_up`. A handler sees each change
   once, in order, and no store number. Everything heard and read is within
