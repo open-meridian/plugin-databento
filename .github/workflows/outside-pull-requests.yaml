@@ -6,24 +6,30 @@
 name: outside-pull-requests
 
 on:
-  pull_request_target:
-    types: [opened, reopened]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
 
 permissions:
   pull-requests: write
 
 jobs:
   close:
-    if: >-
-      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
-                github.event.pull_request.author_association)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Thank, point at issues, and close
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          gh pr comment "$PR" --repo "$REPO" --body "Thank you for this. Open Meridian is built by its team, so we don't merge pull requests from outside it. Please open an issue describing the problem or the idea instead -- we build every change ourselves, from your description. See CONTRIBUTING.md."
-          gh pr close "$PR" --repo "$REPO"
+          gh api "repos/$REPO/pulls?state=open&per_page=100" --paginate --jq '
+            .[]
+            | select(.head.repo.full_name != .base.repo.full_name)
+            | select(.user.type != "Bot")
+            | select(.author_association as $a
+                     | ["OWNER", "MEMBER", "COLLABORATOR"] | index($a) | not)
+            | .number' |
+          while read -r pr; do
+            gh pr comment "$pr" --repo "$REPO" --body "Thank you for this. Open Meridian is built by its team, so we don't merge pull requests from outside it. Please open an issue describing the problem or the idea instead -- we build every change ourselves, from your description. See CONTRIBUTING.md."
+            gh pr close "$pr" --repo "$REPO"
+          done
